@@ -39,7 +39,7 @@ function wsConnect(token, room) {
 (async () => {
   const results = []; const check = (name, cond) => results.push((cond ? '✅ ' : '❌ ') + name);
   await wait(600);
-  const health = await api('/health'); check('health + 103 gifts', health.data.ok && health.data.gifts === 103);
+  const health = await api('/health'); check('health + 126 gifts', health.data.ok && health.data.gifts === 126);
   const a = await api('/auth/register', { name: 'احمد', pin: '1111' });
   const b = await api('/auth/register', { name: 'سارة', pin: '2222' });
   check('register + 20000 gift', a.status === 201 && a.data.user.balance === 20000 && b.data.user.balance === 20000);
