@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: majlisna-server
+    runtime: docker
+    plan: starter
+    envVars:
+      - key: OWNER_CODE
+        sync: false
+      - key: DB_FILE
+        value: /data/data.json
+    disk:
+      name: majlisna-data
+      mountPath: /data
+      sizeGB: 1

@@ -1,0 +1,826 @@
+[
+ {
+  "id": 1,
+  "category": "ورد وقلوب",
+  "icon": "❤️",
+  "name": "قلب أحمر",
+  "price": 10,
+  "music": false
+ },
+ {
+  "id": 2,
+  "category": "ورد وقلوب",
+  "icon": "🌹",
+  "name": "وردة حمراء",
+  "price": 30,
+  "music": false
+ },
+ {
+  "id": 3,
+  "category": "ورد وقلوب",
+  "icon": "💛",
+  "name": "قلب ذهبي",
+  "price": 50,
+  "music": false
+ },
+ {
+  "id": 4,
+  "category": "ورد وقلوب",
+  "icon": "🌟",
+  "name": "نجمة ذهبية",
+  "price": 60,
+  "music": true
+ },
+ {
+  "id": 5,
+  "category": "ورد وقلوب",
+  "icon": "💕",
+  "name": "قلوب متطايرة",
+  "price": 80,
+  "music": false
+ },
+ {
+  "id": 6,
+  "category": "ورد وقلوب",
+  "icon": "🦋",
+  "name": "فراشة ملونة",
+  "price": 90,
+  "music": true
+ },
+ {
+  "id": 7,
+  "category": "ورد وقلوب",
+  "icon": "✨🌹",
+  "name": "وردة ذهبية",
+  "price": 100,
+  "music": false
+ },
+ {
+  "id": 8,
+  "category": "ورد وقلوب",
+  "icon": "🌙",
+  "name": "قمر المجلس",
+  "price": 150,
+  "music": true
+ },
+ {
+  "id": 9,
+  "category": "ورد وقلوب",
+  "icon": "💐",
+  "name": "باقة ورد",
+  "price": 200,
+  "music": false
+ },
+ {
+  "id": 10,
+  "category": "ورد وقلوب",
+  "icon": "🧸",
+  "name": "دبدوب لطيف",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 11,
+  "category": "ورد وقلوب",
+  "icon": "🌈",
+  "name": "قوس قزح",
+  "price": 300,
+  "music": true
+ },
+ {
+  "id": 12,
+  "category": "ورد وقلوب",
+  "icon": "✨💐",
+  "name": "باقة ورد ذهبية",
+  "price": 500,
+  "music": false
+ },
+ {
+  "id": 13,
+  "category": "أسود وخواتم",
+  "icon": "🦁",
+  "name": "شبل لطيف",
+  "price": 600,
+  "music": true
+ },
+ {
+  "id": 14,
+  "category": "أسود وخواتم",
+  "icon": "💍",
+  "name": "خاتم فضي",
+  "price": 700,
+  "music": true
+ },
+ {
+  "id": 15,
+  "category": "أسود وخواتم",
+  "icon": "🦁",
+  "name": "أسد شاب",
+  "price": 1800,
+  "music": true
+ },
+ {
+  "id": 16,
+  "category": "أسود وخواتم",
+  "icon": "💍",
+  "name": "خاتم ذهبي",
+  "price": 2500,
+  "music": true
+ },
+ {
+  "id": 17,
+  "category": "أسود وخواتم",
+  "icon": "🦁",
+  "name": "أسد المجلس",
+  "price": 4000,
+  "music": true
+ },
+ {
+  "id": 18,
+  "category": "أسود وخواتم",
+  "icon": "🔴💍",
+  "name": "خاتم ياقوت أحمر",
+  "price": 4500,
+  "music": true
+ },
+ {
+  "id": 19,
+  "category": "أسود وخواتم",
+  "icon": "💎",
+  "name": "خاتم ألماس",
+  "price": 6500,
+  "music": true
+ },
+ {
+  "id": 20,
+  "category": "أسود وخواتم",
+  "icon": "🟢💍",
+  "name": "خاتم زمرد",
+  "price": 8000,
+  "music": true
+ },
+ {
+  "id": 21,
+  "category": "أسود وخواتم",
+  "icon": "🌟🦁",
+  "name": "الأسد الذهبي",
+  "price": 9000,
+  "music": true
+ },
+ {
+  "id": 22,
+  "category": "أسود وخواتم",
+  "icon": "🔵💍",
+  "name": "خاتم ياقوت أزرق",
+  "price": 9500,
+  "music": true
+ },
+ {
+  "id": 23,
+  "category": "أسود وخواتم",
+  "icon": "🤍🦁",
+  "name": "الأسد الأبيض",
+  "price": 12000,
+  "music": true
+ },
+ {
+  "id": 24,
+  "category": "أسود وخواتم",
+  "icon": "👑🦁",
+  "name": "أسد الملك المتوّج",
+  "price": 15000,
+  "music": true
+ },
+ {
+  "id": 25,
+  "category": "أسود وخواتم",
+  "icon": "👑💍",
+  "name": "خاتم ملكي",
+  "price": 18000,
+  "music": true
+ },
+ {
+  "id": 26,
+  "category": "أسود وخواتم",
+  "icon": "🦁🦁",
+  "name": "أسدان معاً",
+  "price": 25000,
+  "music": true
+ },
+ {
+  "id": 27,
+  "category": "أسود وخواتم",
+  "icon": "✨💍",
+  "name": "خاتم الأسطورة",
+  "price": 40000,
+  "music": true
+ },
+ {
+  "id": 28,
+  "category": "أسود وخواتم",
+  "icon": "🔥🦁",
+  "name": "الأسد الأسطوري",
+  "price": 50000,
+  "music": true
+ },
+ {
+  "id": 29,
+  "category": "معالم عالمية",
+  "icon": "🌴",
+  "name": "واحة نخيل",
+  "price": 900,
+  "music": true
+ },
+ {
+  "id": 30,
+  "category": "معالم عالمية",
+  "icon": "⛲",
+  "name": "نافورة راقصة",
+  "price": 1800,
+  "music": true
+ },
+ {
+  "id": 31,
+  "category": "معالم عالمية",
+  "icon": "🎡",
+  "name": "عين لندن",
+  "price": 2800,
+  "music": true
+ },
+ {
+  "id": 32,
+  "category": "معالم عالمية",
+  "icon": "🕰️",
+  "name": "ساعة بيغ بن",
+  "price": 3500,
+  "music": true
+ },
+ {
+  "id": 33,
+  "category": "معالم عالمية",
+  "icon": "🏛️",
+  "name": "الكولوسيوم",
+  "price": 3600,
+  "music": true
+ },
+ {
+  "id": 34,
+  "category": "معالم عالمية",
+  "icon": "🕌",
+  "name": "تاج محل",
+  "price": 3800,
+  "music": true
+ },
+ {
+  "id": 35,
+  "category": "معالم عالمية",
+  "icon": "🗽",
+  "name": "تمثال الحرية",
+  "price": 4000,
+  "music": true
+ },
+ {
+  "id": 36,
+  "category": "معالم عالمية",
+  "icon": "🧱",
+  "name": "سور الصين العظيم",
+  "price": 4200,
+  "music": true
+ },
+ {
+  "id": 37,
+  "category": "معالم عالمية",
+  "icon": "🔺",
+  "name": "أهرامات الجيزة",
+  "price": 4500,
+  "music": true
+ },
+ {
+  "id": 38,
+  "category": "معالم عالمية",
+  "icon": "🗼",
+  "name": "برج إيفل",
+  "price": 5000,
+  "music": true
+ },
+ {
+  "id": 39,
+  "category": "معالم عالمية",
+  "icon": "🏙️",
+  "name": "برج خليفة",
+  "price": 6000,
+  "music": true
+ },
+ {
+  "id": 40,
+  "category": "معالم عالمية",
+  "icon": "🏰",
+  "name": "قلعة ملكية",
+  "price": 7000,
+  "music": true
+ },
+ {
+  "id": 41,
+  "category": "معالم عالمية",
+  "icon": "🏙️",
+  "name": "برج المملكة",
+  "price": 6500,
+  "music": true
+ },
+ {
+  "id": 42,
+  "category": "معالم عالمية",
+  "icon": "⛵",
+  "name": "برج العرب",
+  "price": 7500,
+  "music": true
+ },
+ {
+  "id": 43,
+  "category": "أعلام دول",
+  "icon": "🇸🇦",
+  "name": "علم السعودية",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 44,
+  "category": "أعلام دول",
+  "icon": "🇪🇬",
+  "name": "علم مصر",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 45,
+  "category": "أعلام دول",
+  "icon": "🇦🇪",
+  "name": "علم الإمارات",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 46,
+  "category": "أعلام دول",
+  "icon": "🇰🇼",
+  "name": "علم الكويت",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 47,
+  "category": "أعلام دول",
+  "icon": "🇶🇦",
+  "name": "علم قطر",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 48,
+  "category": "أعلام دول",
+  "icon": "🇧🇭",
+  "name": "علم البحرين",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 49,
+  "category": "أعلام دول",
+  "icon": "🇴🇲",
+  "name": "علم عُمان",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 50,
+  "category": "أعلام دول",
+  "icon": "🇯🇴",
+  "name": "علم الأردن",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 51,
+  "category": "أعلام دول",
+  "icon": "🇲🇦",
+  "name": "علم المغرب",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 52,
+  "category": "أعلام دول",
+  "icon": "🇩🇿",
+  "name": "علم الجزائر",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 53,
+  "category": "أعلام دول",
+  "icon": "🇮🇶",
+  "name": "علم العراق",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 54,
+  "category": "أعلام دول",
+  "icon": "🇵🇸",
+  "name": "علم فلسطين",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 55,
+  "category": "أعلام دول",
+  "icon": "🇱🇧",
+  "name": "علم لبنان",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 56,
+  "category": "أعلام دول",
+  "icon": "🇹🇳",
+  "name": "علم تونس",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 57,
+  "category": "أعلام دول",
+  "icon": "🇫🇷",
+  "name": "علم فرنسا",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 58,
+  "category": "أعلام دول",
+  "icon": "🇧🇷",
+  "name": "علم البرازيل",
+  "price": 250,
+  "music": true
+ },
+ {
+  "id": 59,
+  "category": "سيارات وتنقّل",
+  "icon": "🚲",
+  "name": "دراجة هوائية",
+  "price": 400,
+  "music": true
+ },
+ {
+  "id": 60,
+  "category": "سيارات وتنقّل",
+  "icon": "🚕",
+  "name": "سيارة أجرة",
+  "price": 800,
+  "music": true
+ },
+ {
+  "id": 61,
+  "category": "سيارات وتنقّل",
+  "icon": "🚗",
+  "name": "سيارة المدينة",
+  "price": 1000,
+  "music": true
+ },
+ {
+  "id": 62,
+  "category": "سيارات وتنقّل",
+  "icon": "🏍️",
+  "name": "دراجة نارية",
+  "price": 2500,
+  "music": true
+ },
+ {
+  "id": 63,
+  "category": "سيارات وتنقّل",
+  "icon": "🐎",
+  "name": "حصان عربي",
+  "price": 3000,
+  "music": true
+ },
+ {
+  "id": 64,
+  "category": "سيارات وتنقّل",
+  "icon": "🚄",
+  "name": "قطار سريع",
+  "price": 4500,
+  "music": true
+ },
+ {
+  "id": 65,
+  "category": "سيارات وتنقّل",
+  "icon": "🏎️",
+  "name": "سيارة رياضية",
+  "price": 6000,
+  "music": true
+ },
+ {
+  "id": 66,
+  "category": "سيارات وتنقّل",
+  "icon": "🛸",
+  "name": "صحن طائر",
+  "price": 9000,
+  "music": true
+ },
+ {
+  "id": 67,
+  "category": "سيارات وتنقّل",
+  "icon": "🚘",
+  "name": "سيارة فاخرة",
+  "price": 10000,
+  "music": true
+ },
+ {
+  "id": 68,
+  "category": "سيارات وتنقّل",
+  "icon": "🚁",
+  "name": "مروحية",
+  "price": 14000,
+  "music": true
+ },
+ {
+  "id": 69,
+  "category": "سيارات وتنقّل",
+  "icon": "🛥️",
+  "name": "يخت فاخر",
+  "price": 18000,
+  "music": true
+ },
+ {
+  "id": 70,
+  "category": "سيارات وتنقّل",
+  "icon": "✈️",
+  "name": "طائرة خاصة",
+  "price": 30000,
+  "music": true
+ },
+ {
+  "id": 71,
+  "category": "سيارات وتنقّل",
+  "icon": "🚀",
+  "name": "صاروخ فضائي",
+  "price": 50000,
+  "music": true
+ },
+ {
+  "id": 72,
+  "category": "هدايا فاخرة",
+  "icon": "🪙",
+  "name": "عملات ذهبية",
+  "price": 500,
+  "music": true
+ },
+ {
+  "id": 73,
+  "category": "هدايا فاخرة",
+  "icon": "🔑",
+  "name": "مفتاح ذهبي",
+  "price": 900,
+  "music": true
+ },
+ {
+  "id": 74,
+  "category": "هدايا فاخرة",
+  "icon": "🧴",
+  "name": "عطر الورد",
+  "price": 1200,
+  "music": true
+ },
+ {
+  "id": 75,
+  "category": "هدايا فاخرة",
+  "icon": "📿",
+  "name": "سبحة فاخرة",
+  "price": 1500,
+  "music": true
+ },
+ {
+  "id": 76,
+  "category": "هدايا فاخرة",
+  "icon": "🏆",
+  "name": "كأس ذهبي",
+  "price": 2000,
+  "music": true
+ },
+ {
+  "id": 77,
+  "category": "هدايا فاخرة",
+  "icon": "🐪",
+  "name": "جمل أصيل",
+  "price": 2200,
+  "music": true
+ },
+ {
+  "id": 78,
+  "category": "هدايا فاخرة",
+  "icon": "🦅",
+  "name": "صقر ذهبي",
+  "price": 3500,
+  "music": true
+ },
+ {
+  "id": 79,
+  "category": "هدايا فاخرة",
+  "icon": "⌚",
+  "name": "ساعة ذهبية",
+  "price": 4500,
+  "music": true
+ },
+ {
+  "id": 80,
+  "category": "هدايا فاخرة",
+  "icon": "👑",
+  "name": "تاج ملكي",
+  "price": 5000,
+  "music": true
+ },
+ {
+  "id": 81,
+  "category": "هدايا فاخرة",
+  "icon": "💰",
+  "name": "كيس ذهب",
+  "price": 7500,
+  "music": true
+ },
+ {
+  "id": 82,
+  "category": "هدايا فاخرة",
+  "icon": "💎",
+  "name": "ألماسة نادرة",
+  "price": 8000,
+  "music": true
+ },
+ {
+  "id": 83,
+  "category": "هدايا فاخرة",
+  "icon": "🏰",
+  "name": "قصر فخم",
+  "price": 25000,
+  "music": true
+ },
+ {
+  "id": 84,
+  "category": "هدايا فاخرة",
+  "icon": "✨🪙",
+  "name": "مبلغ ذهبي حر",
+  "price": 0,
+  "music": true
+ },
+ {
+  "id": 85,
+  "category": "احتفال ومرح",
+  "icon": "☕",
+  "name": "قهوة عربية",
+  "price": 50,
+  "music": true
+ },
+ {
+  "id": 86,
+  "category": "احتفال ومرح",
+  "icon": "🍓",
+  "name": "فراولة",
+  "price": 60,
+  "music": true
+ },
+ {
+  "id": 87,
+  "category": "احتفال ومرح",
+  "icon": "🍦",
+  "name": "آيس كريم",
+  "price": 70,
+  "music": true
+ },
+ {
+  "id": 88,
+  "category": "احتفال ومرح",
+  "icon": "🎈",
+  "name": "بالونات",
+  "price": 70,
+  "music": true
+ },
+ {
+  "id": 89,
+  "category": "احتفال ومرح",
+  "icon": "🫖",
+  "name": "إبريق شاي",
+  "price": 80,
+  "music": true
+ },
+ {
+  "id": 90,
+  "category": "احتفال ومرح",
+  "icon": "🍇",
+  "name": "عنب فاخر",
+  "price": 120,
+  "music": true
+ },
+ {
+  "id": 91,
+  "category": "احتفال ومرح",
+  "icon": "🎉",
+  "name": "احتفال كبير",
+  "price": 150,
+  "music": true
+ },
+ {
+  "id": 92,
+  "category": "احتفال ومرح",
+  "icon": "🍔",
+  "name": "برجر",
+  "price": 160,
+  "music": true
+ },
+ {
+  "id": 93,
+  "category": "احتفال ومرح",
+  "icon": "🍕",
+  "name": "بيتزا",
+  "price": 180,
+  "music": true
+ },
+ {
+  "id": 94,
+  "category": "احتفال ومرح",
+  "icon": "🐱",
+  "name": "قط لطيف",
+  "price": 200,
+  "music": true
+ },
+ {
+  "id": 95,
+  "category": "احتفال ومرح",
+  "icon": "⚽",
+  "name": "كرة قدم",
+  "price": 300,
+  "music": true
+ },
+ {
+  "id": 96,
+  "category": "احتفال ومرح",
+  "icon": "🎂",
+  "name": "كيكة احتفال",
+  "price": 350,
+  "music": true
+ },
+ {
+  "id": 97,
+  "category": "احتفال ومرح",
+  "icon": "🐼",
+  "name": "باندا لطيفة",
+  "price": 450,
+  "music": true
+ },
+ {
+  "id": 98,
+  "category": "احتفال ومرح",
+  "icon": "🎁",
+  "name": "صندوق هدايا",
+  "price": 600,
+  "music": true
+ },
+ {
+  "id": 99,
+  "category": "احتفال ومرح",
+  "icon": "🎧",
+  "name": "سماعات ذهبية",
+  "price": 800,
+  "music": true
+ },
+ {
+  "id": 100,
+  "category": "احتفال ومرح",
+  "icon": "🎆",
+  "name": "ألعاب نارية",
+  "price": 1000,
+  "music": true
+ },
+ {
+  "id": 101,
+  "category": "احتفال ومرح",
+  "icon": "🪄",
+  "name": "عصا سحرية",
+  "price": 1100,
+  "music": true
+ },
+ {
+  "id": 102,
+  "category": "احتفال ومرح",
+  "icon": "🎤",
+  "name": "ميكروفون ذهبي",
+  "price": 1200,
+  "music": true
+ },
+ {
+  "id": 103,
+  "category": "احتفال ومرح",
+  "icon": "🎸",
+  "name": "غيتار",
+  "price": 1500,
+  "music": true
+ }
+]
