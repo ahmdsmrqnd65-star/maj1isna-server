@@ -50,8 +50,17 @@ function wsConnect(token, room) {
   check('base seats 20', room.data.room.seatLimit === 20 && room.data.room.memberCount === 1);
   const seat20 = await api('/rooms/' + roomId + '/seat', { seat: 20 }, b.data.token);
   check('seat beyond 20 rejected', seat20.status === 409);
-  const earlyExpand = await api('/rooms/' + roomId + '/expand-seats', {}, a.data.token);
-  check('expand before 20 members rejected', earlyExpand.status === 400);
+  const earlyExpand = await api('/rooms/' + roomId + '/set-seats', { seats: 30 }, a.data.token);
+  check('manager increases seats anytime', earlyExpand.status === 200 && earlyExpand.data.room.seatLimit === 30);
+  const reduce = await api('/rooms/' + roomId + '/set-seats', { seats: 10 }, a.data.token);
+  check('manager reduces seats', reduce.status === 200 && reduce.data.room.seatLimit === 10);
+  const belowOcc = await api('/rooms/' + roomId + '/set-seats', { seats: 0 }, a.data.token);
+  check('invalid seat count rejected', belowOcc.status === 400);
+  const aboveMax = await api('/rooms/' + roomId + '/set-seats', { seats: 41 }, a.data.token);
+  check('above max 40 rejected', aboveMax.status === 400);
+  const badSet = await api('/rooms/' + roomId + '/set-seats', { seats: 40 }, b.data.token);
+  check('non-manager cannot set seats', badSet.status === 403);
+  await api('/rooms/' + roomId + '/set-seats', { seats: 20 }, a.data.token);
   for (let i = 1; i <= 19; i++) {
     const u = await api('/auth/register', { name: 'عضو' + i, pin: '3333' });
     await api('/rooms/' + roomId + '/join', {}, u.data.token);
@@ -65,6 +74,8 @@ function wsConnect(token, room) {
   check('manager confirms 40 seats', expanded.status === 200 && expanded.data.room.seatLimit === 40);
   const seat39 = await api('/rooms/' + roomId + '/seat', { seat: 39 }, b.data.token);
   check('seat 39 usable after expand', seat39.status === 200);
+  const belowOccupied = await api('/rooms/' + roomId + '/set-seats', { seats: 1 }, a.data.token);
+  check('reduce below occupied rejected', belowOccupied.status === 409);
   const wsA = await wsConnect(a.data.token, roomId), wsB = await wsConnect(b.data.token, roomId);
   wsA.send({ type: 'chat', text: 'السلام عليكم' }); await wait(300);
   check('websocket chat A->B', wsB.msgs.some(m => m.type === 'chat' && m.text === 'السلام عليكم'));
@@ -90,6 +101,10 @@ function wsConnect(token, room) {
   check('owner room 60 seats', ownerRoom.data.room.seatLimit === 60);
   const seat59 = await api('/rooms/' + ownerRoom.data.room.id + '/seat', { seat: 59 }, a.data.token);
   check('seat 59 usable for owner', seat59.status === 200);
+  const ownerReduce = await api('/rooms/' + ownerRoom.data.room.id + '/set-seats', { seats: 50 }, a.data.token);
+  check('owner manager reduces from 60', ownerReduce.status === 200 && ownerReduce.data.room.seatLimit === 50);
+  const ownerAbove = await api('/rooms/' + ownerRoom.data.room.id + '/set-seats', { seats: 61 }, a.data.token);
+  check('above owner max 60 rejected', ownerAbove.status === 400);
   const adm2 = await api('/admin/overview', null, a.data.token);
   check('admin overview', adm2.data.users.length === 21 && adm2.data.rooms.length === 2);
   const rep = await api('/reports', { aboutUserId: b.data.user.id, reason: 'اختبار' }, a.data.token);

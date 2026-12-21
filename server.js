@@ -33,17 +33,22 @@ const hash = (s, salt) => crypto.scryptSync(s, salt, 32).toString('hex');
 
 // ---------- أدوات ----------
 function pubUser(u) { return u && { id: u.id, name: u.name, role: u.role, balance: u.unlimited ? null : u.balance, unlimited: !!u.unlimited, points: u.points, suspended: !!u.suspended }; }
-// نظام المقاعد: 20 أساسياً، 40 بعد تأكيد مدير الغرفة عند تجاوز الأعضاء 20، 60 لغرف صاحب التطبيق
-function seatLimit(r) {
+// نظام المقاعد: مدير الغرفة يزيد ويقلل تلقائياً، حد أقصى 40 و60 لغرف صاحب التطبيق
+function seatMax(r) {
   const owner = db.users[r.ownerId];
-  if (owner && (owner.role === 'owner' || owner.unlimited)) return 60;
-  return r.seatsExpanded ? 40 : 20;
+  return (owner && (owner.role === 'owner' || owner.unlimited)) ? 60 : 40;
 }
+function seatLimit(r) {
+  const d = seatMax(r) === 60 ? 60 : (r.seatsExpanded ? 40 : 20);
+  const v = parseInt(r.seatCount) || d;
+  return Math.max(1, Math.min(seatMax(r), v));
+}
+function occupiedSeats(r) { return Object.values(r.members).filter(m => m.seat !== null && m.seat !== undefined).length; }
 function pubRoom(r) {
   const memberCount = Object.keys(r.members).length, limit = seatLimit(r);
   return { id: r.id, name: r.name, ownerId: r.ownerId, managers: r.managers,
-    seatLimit: limit, memberCount, seatsExpanded: !!r.seatsExpanded,
-    canExpandSeats: limit === 20 && memberCount > 20,
+    seatLimit: limit, seatMax: seatMax(r), occupiedSeats: occupiedSeats(r), memberCount, seatsExpanded: limit > 20,
+    canExpandSeats: limit < seatMax(r),
     members: Object.values(r.members).map(m => ({ userId: m.userId, name: m.name, seat: m.seat, hand: m.hand, muted: m.muted })),
     createdAt: r.createdAt };
 }
@@ -173,12 +178,12 @@ const server = http.createServer((req, res) => {
       if (p === '/rooms' && req.method === 'POST') {
         if (need()) return;
         const name = String(b.name || '').trim().slice(0, 60); if (!name) return json(res, 400, { error: 'اسم الغرفة مطلوب' });
-        const r = { id: id('r'), name, ownerId: me.id, managers: [], members: {}, messages: [], seatsExpanded: false, createdAt: now() };
+        const r = { id: id('r'), name, ownerId: me.id, managers: [], members: {}, messages: [], seatsExpanded: false, seatCount: (me.role === 'owner' || me.unlimited) ? 60 : 20, createdAt: now() };
         r.members[me.id] = { userId: me.id, name: me.name, seat: 0, hand: false, muted: false };
         db.rooms[r.id] = r; save();
         return json(res, 201, { room: pubRoom(r) });
       }
-      const roomMatch = p.match(/^\/rooms\/([^/]+)\/(join|leave|seat|expand-seats|kick|mute|manager)$/);
+      const roomMatch = p.match(/^\/rooms\/([^/]+)\/(join|leave|seat|expand-seats|set-seats|kick|mute|manager)$/);
       if (roomMatch && req.method === 'POST') {
         if (need()) return;
         const r = db.rooms[roomMatch[1]]; if (!r) return json(res, 404, { error: 'الغرفة غير موجودة' });
@@ -191,15 +196,18 @@ const server = http.createServer((req, res) => {
           const m = r.members[me.id]; if (!m) return json(res, 400, { error: 'انضم للغرفة أولاً' });
           const limit = seatLimit(r);
           if (b.seat !== null && (parseInt(b.seat) || 0) >= limit)
-            return json(res, 409, { error: 'المقاعد الحالية ' + limit + ' فقط' + (limit === 20 && Object.keys(r.members).length > 20 ? ' — يلزم تأكيد مدير الغرفة لتوسيعها إلى 40' : ''), seatLimit: limit });
+            return json(res, 409, { error: 'المقاعد الحالية ' + limit + ' فقط', seatLimit: limit });
           const seat = b.seat === null ? null : Math.max(0, parseInt(b.seat) || 0);
           if (seat !== null && Object.values(r.members).some(x => x.seat === seat && x.userId !== me.id)) return json(res, 409, { error: 'المقعد مشغول' });
           m.seat = seat; m.hand = false;
-        } else if (act === 'expand-seats') { // توسيع المقاعد إلى 40 بتأكيد مدير الغرفة
-          if (!canManageRoom(me, r)) return json(res, 403, { error: 'توسيع المقاعد بيد مدير الغرفة' });
-          if (seatLimit(r) === 60) return json(res, 400, { error: 'غرفة صاحب التطبيق فيها 60 مقعداً أصلاً' });
-          if (Object.keys(r.members).length <= 20) return json(res, 400, { error: 'المقاعد تتوسع بعد تجاوز الأعضاء 20 عضواً' });
-          r.seatsExpanded = true; audit(me.name, 'expand-seats', r.name + ' -> 40');
+        } else if (act === 'expand-seats' || act === 'set-seats') { // مدير الغرفة يزيد/يقلل المقاعد مباشرة
+          if (!canManageRoom(me, r)) return json(res, 403, { error: 'تغيير المقاعد بيد مدير الغرفة' });
+          const target = act === 'expand-seats' ? 40 : parseInt(b.seats);
+          if (!target || target < 1) return json(res, 400, { error: 'عدد مقاعد غير صحيح' });
+          if (target > seatMax(r)) return json(res, 400, { error: 'الحد الأقصى لمقاعد هذه الغرفة ' + seatMax(r), seatMax: seatMax(r) });
+          if (target < occupiedSeats(r)) return json(res, 409, { error: 'لا يمكن التقليل تحت المقاعد المشغولة حالياً (' + occupiedSeats(r) + ')', occupiedSeats: occupiedSeats(r) });
+          r.seatCount = target; r.seatsExpanded = target > 20;
+          audit(me.name, 'set-seats', r.name + ' -> ' + target);
         } else { // kick / mute / manager تحتاج صلاحية إدارة الغرفة
           if (!canManageRoom(me, r)) return json(res, 403, { error: 'لا صلاحية لك في هذه الغرفة' });
           const target = String(b.userId || '');
