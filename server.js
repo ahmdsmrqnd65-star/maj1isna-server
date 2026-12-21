@@ -46,7 +46,7 @@ function seatLimit(r) {
 function occupiedSeats(r) { return Object.values(r.members).filter(m => m.seat !== null && m.seat !== undefined).length; }
 function pubRoom(r) {
   const memberCount = Object.keys(r.members).length, limit = seatLimit(r);
-  return { id: r.id, name: r.name, ownerId: r.ownerId, managers: r.managers,
+  return { id: r.id, name: r.name, ownerId: r.ownerId, managers: r.managers, managerRequests: (r.managerRequests || []),
     seatLimit: limit, seatMax: seatMax(r), occupiedSeats: occupiedSeats(r), memberCount, seatsExpanded: limit > 20,
     canExpandSeats: limit < seatMax(r),
     members: Object.values(r.members).map(m => ({ userId: m.userId, name: m.name, seat: m.seat, hand: m.hand, muted: m.muted })),
@@ -178,12 +178,12 @@ const server = http.createServer((req, res) => {
       if (p === '/rooms' && req.method === 'POST') {
         if (need()) return;
         const name = String(b.name || '').trim().slice(0, 60); if (!name) return json(res, 400, { error: 'اسم الغرفة مطلوب' });
-        const r = { id: id('r'), name, ownerId: me.id, managers: [], members: {}, messages: [], seatsExpanded: false, seatCount: (me.role === 'owner' || me.unlimited) ? 60 : 20, createdAt: now() };
+        const r = { id: id('r'), name, ownerId: me.id, managers: [], managerRequests: [], members: {}, messages: [], seatsExpanded: false, seatCount: (me.role === 'owner' || me.unlimited) ? 60 : 20, createdAt: now() };
         r.members[me.id] = { userId: me.id, name: me.name, seat: 0, hand: false, muted: false };
         db.rooms[r.id] = r; save();
         return json(res, 201, { room: pubRoom(r) });
       }
-      const roomMatch = p.match(/^\/rooms\/([^/]+)\/(join|leave|seat|expand-seats|set-seats|kick|mute|manager)$/);
+      const roomMatch = p.match(/^\/rooms\/([^/]+)\/(join|leave|seat|expand-seats|set-seats|kick|mute|manager|manager-request|manager-request-decide)$/);
       if (roomMatch && req.method === 'POST') {
         if (need()) return;
         const r = db.rooms[roomMatch[1]]; if (!r) return json(res, 404, { error: 'الغرفة غير موجودة' });
@@ -208,6 +208,23 @@ const server = http.createServer((req, res) => {
           if (target < occupiedSeats(r)) return json(res, 409, { error: 'لا يمكن التقليل تحت المقاعد المشغولة حالياً (' + occupiedSeats(r) + ')', occupiedSeats: occupiedSeats(r) });
           r.seatCount = target; r.seatsExpanded = target > 20;
           audit(me.name, 'set-seats', r.name + ' -> ' + target);
+        } else if (act === 'manager-request') { // طلب إدارة الغرفة بانتظار سماح صاحب الغرفة/صاحب التطبيق
+          if (!r.members[me.id]) return json(res, 400, { error: 'انضم للغرفة أولاً' });
+          if (r.ownerId === me.id) return json(res, 400, { error: 'أنت صاحب الغرفة أصلاً' });
+          if (r.managers.includes(me.id)) return json(res, 400, { error: 'أنت مدير غرفة أصلاً' });
+          r.managerRequests = r.managerRequests || [];
+          if (r.managerRequests.some(q => q.userId === me.id && q.status === 'pending'))
+            return json(res, 409, { error: 'يوجد طلب معلق منك بانتظار الموافقة' });
+          r.managerRequests.unshift({ userId: me.id, name: me.name, status: 'pending', at: now() });
+          audit(me.name, 'manager-request', r.name);
+        } else if (act === 'manager-request-decide') { // القبول/الرفض بيد صاحب الغرفة أو صاحب التطبيق/الإدارة
+          if (!(r.ownerId === me.id || isAdmin(me))) return json(res, 403, { error: 'الموافقة بيد صاحب الغرفة أو صاحب التطبيق' });
+          r.managerRequests = r.managerRequests || [];
+          const q = r.managerRequests.find(x => x.userId === String(b.userId || '') && x.status === 'pending');
+          if (!q) return json(res, 404, { error: 'لا طلب معلق لهذا العضو' });
+          q.status = b.accept ? 'accepted' : 'rejected'; q.decidedBy = me.name; q.decidedAt = now();
+          if (b.accept && !r.managers.includes(q.userId)) r.managers.push(q.userId);
+          audit(me.name, b.accept ? 'manager-request-accept' : 'manager-request-reject', q.name + ' (' + r.name + ')');
         } else { // kick / mute / manager تحتاج صلاحية إدارة الغرفة
           if (!canManageRoom(me, r)) return json(res, 403, { error: 'لا صلاحية لك في هذه الغرفة' });
           const target = String(b.userId || '');
@@ -232,6 +249,23 @@ const server = http.createServer((req, res) => {
         if (b.roomId && db.rooms[b.roomId]) broadcast(b.roomId, payload);
         save();
         return json(res, 200, { ok: true, balance: me.unlimited ? null : me.balance, gift: payload });
+      }
+
+      // تحويل من الرصيد (ذري: تحقق كامل قبل أي خصم)
+      if (p === '/wallet/transfer' && req.method === 'POST') {
+        if (need()) return;
+        const to = db.users[b.toUserId] || Object.values(db.users).find(u => u.name === String(b.toName || '').trim());
+        if (!to) return json(res, 404, { error: 'المستلم غير موجود' });
+        if (to.id === me.id) return json(res, 400, { error: 'لا يمكن التحويل إلى نفسك' });
+        const amount = Math.floor(Number(b.amount));
+        if (!amount || amount <= 0 || !Number.isFinite(amount)) return json(res, 400, { error: 'أدخل مبلغاً صحيحاً أكبر من صفر' });
+        if (!me.unlimited && me.balance < amount) return json(res, 402, { error: 'رصيدك لا يكفي' });
+        if (!charge(me, amount, 'تحويل إلى ' + to.name)) return json(res, 402, { error: 'رصيدك لا يكفي' });
+        credit(to, amount, 'تحويل من ' + me.name);
+        const payload = { type: 'transfer', amount, from: { id: me.id, name: me.name }, to: { id: to.id, name: to.name }, at: now() };
+        if (b.roomId && db.rooms[b.roomId]) broadcast(b.roomId, payload);
+        save();
+        return json(res, 200, { ok: true, balance: me.unlimited ? null : me.balance, transfer: payload });
       }
 
       // المسابقات
