@@ -13,7 +13,7 @@ const GIFTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'gifts.json'), 'ut
 const MAX_BODY = 64 * 1024, MAX_MSG = 2000;
 
 // ---------- قاعدة البيانات ----------
-let db = { users: {}, rooms: {}, contests: {}, reports: [], audit: [], seq: 1 };
+let db = { users: {}, rooms: {}, contests: {}, reports: [], audit: [], seq: 1, salaries: null };
 try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { /* بداية جديدة */ }
 let saveTimer = null;
 function save() {
@@ -59,6 +59,28 @@ function charge(u, amount, label) { // خصم مع مراعاة الرصيد ا�
   tx(u, -amount, label + (u.unlimited ? ' (رصيد صاحب التطبيق لا ينفد)' : '')); return true;
 }
 function credit(u, amount, label) { if (!u.unlimited) u.balance += amount; tx(u, amount, label); }
+
+
+// رواتب الأعضاء والمدراء بالمال الذهبي (عملات افتراضية داخل التطبيق، لا مال حقيقي)
+function salaryState() {
+  if (!db.salaries || typeof db.salaries !== 'object') db.salaries = {};
+  db.salaries.roles = Object.assign({ user: 1000, roomManager: 5000, mod: 10000, admin: 20000 }, db.salaries.roles || {});
+  db.salaries.paid = db.salaries.paid || {}; db.salaries.lastPaid = db.salaries.lastPaid || {}; db.salaries.individual = db.salaries.individual || {};
+  return db.salaries;
+}
+function salaryRoleOf(u) {
+  if (u.role === 'admin') return 'admin';
+  if (u.role === 'mod') return 'mod';
+  if (Object.values(db.rooms).some(r => (r.managers || []).includes(u.id))) return 'roomManager';
+  return 'user';
+}
+function salaryOf(u) { const st = salaryState(); const ind = st.individual[u.id]; return (typeof ind === 'number' && isFinite(ind)) ? ind : (st.roles[salaryRoleOf(u)] || 0); }
+function salaryMonth() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function salaryTable() { const st = salaryState(), month = salaryMonth();
+  return Object.values(db.users).filter(u => u.role !== 'owner').map(u => ({
+    userId: u.id, name: u.name, role: salaryRoleOf(u), salary: salaryOf(u),
+    individual: typeof st.individual[u.id] === 'number',
+    lastPaid: st.lastPaid[u.id] || null, due: st.paid[u.id] !== month })); }
 
 // ---------- WebSocket (تنفيذ أصلي مبسط) ----------
 const clients = new Map(); // ws -> {userId, roomId}
@@ -320,6 +342,34 @@ const server = http.createServer((req, res) => {
           if (b.resetPoints) u.points = 0;
           audit(me.name, 'admin-user', u.name + ' ' + JSON.stringify({ role: b.role, suspended: b.suspended, balanceDelta: b.balanceDelta }));
           save(); return json(res, 200, { user: pubUser(u) });
+        }
+        if (p === '/admin/salaries' && req.method === 'GET')
+          return json(res, 200, { roles: salaryState().roles, month: salaryMonth(), table: salaryTable() });
+        if (p === '/admin/salaries/roles' && req.method === 'POST') {
+          const st = salaryState();
+          ['user', 'roomManager', 'mod', 'admin'].forEach(k => { if (Number.isFinite(b[k])) st.roles[k] = Math.max(0, Math.floor(b[k])); });
+          audit(me.name, 'salary-roles', JSON.stringify(st.roles)); save();
+          return json(res, 200, { roles: st.roles, table: salaryTable() });
+        }
+        if (p === '/admin/salaries/individual' && req.method === 'POST') {
+          const u = db.users[b.userId]; if (!u) return json(res, 404, { error: 'المستخدم غير موجود' });
+          const st = salaryState();
+          if (b.amount === null) delete st.individual[u.id];
+          else if (Number.isFinite(b.amount) && b.amount >= 0) st.individual[u.id] = Math.floor(b.amount);
+          else return json(res, 400, { error: 'مبلغ غير صحيح' });
+          audit(me.name, 'salary-individual', u.name + ' -> ' + salaryOf(u)); save();
+          return json(res, 200, { table: salaryTable() });
+        }
+        if (p === '/admin/salaries/pay' && req.method === 'POST') {
+          const st = salaryState(), month = salaryMonth(); let paidCount = 0, total = 0;
+          Object.values(db.users).forEach(u => {
+            if (u.role === 'owner' || st.paid[u.id] === month) return;
+            const amt = salaryOf(u); if (amt <= 0) return;
+            credit(u, amt, 'راتب شهري ' + month);
+            st.paid[u.id] = month; st.lastPaid[u.id] = now(); paidCount++; total += amt;
+          });
+          audit(me.name, 'salary-pay', month + ': ' + paidCount + ' users, total ' + total); save();
+          return json(res, 200, { ok: true, month, paidCount, total, table: salaryTable() });
         }
         if (p === '/admin/report' && req.method === 'POST') {
           const rep = db.reports.find(r => r.id === b.reportId); if (!rep) return json(res, 404, { error: 'البلاغ غير موجود' });

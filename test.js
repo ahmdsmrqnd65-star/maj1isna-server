@@ -129,6 +129,16 @@ function wsConnect(token, room) {
   check('owner unlimited transfer full credit', trOwn.status === 200 && trOwn.data.balance === null && meB4.data.user.balance === 36000 + 99 * 6500 + 5000);
   const adm2 = await api('/admin/overview', null, a.data.token);
   check('admin overview', adm2.data.users.length === 21 && adm2.data.rooms.length === 2);
+  const sal = await api('/admin/salaries', null, a.data.token);
+  check('salary defaults + table', sal.data.roles.user === 1000 && sal.data.roles.roomManager === 5000 && sal.data.table.find(x => x.userId === b.data.user.id).salary === 5000);
+  const salInd = await api('/admin/salaries/individual', { userId: b.data.user.id, amount: 7777 }, a.data.token);
+  check('individual salary', salInd.data.table.find(x => x.userId === b.data.user.id).salary === 7777);
+  const balBefore = (await api('/me', null, b.data.token)).data.user.balance;
+  const salPay = await api('/admin/salaries/pay', {}, a.data.token);
+  const balAfter = (await api('/me', null, b.data.token)).data.user.balance;
+  check('pay salaries credits', salPay.data.paidCount >= 20 && balAfter === balBefore + 7777);
+  const salPay2 = await api('/admin/salaries/pay', {}, a.data.token);
+  check('no double pay same month', salPay2.data.paidCount === 0);
   const rep = await api('/reports', { aboutUserId: b.data.user.id, reason: 'اختبار' }, a.data.token);
   check('report created', rep.status === 201);
   console.log(results.join('\n'));
